@@ -47,10 +47,14 @@ public class ArrowTracker implements Listener {
             UUID arrowId = entry.getKey();
             UUID ownerId = entry.getValue();
 
+            Entity owner = Bukkit.getEntity(ownerId);
             Entity arrowEntity = Bukkit.getEntity(arrowId);
+            
             if (!(arrowEntity instanceof AbstractArrow arrow)) {
-                it.remove();
-                arrowMovingState.remove(arrowId);
+                // it.remove();
+                // arrowMovingState.remove(arrowId);
+                // plugin.getLogger().info("Removed " + arrowId +
+                // " from " + owner + " (" + ownerId + ")");
                 continue;
             }
 
