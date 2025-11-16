@@ -31,6 +31,11 @@ public class ArrowTracker implements Listener {
         if (!(p instanceof AbstractArrow arrow)) return;
         if (arrow.getShooter() == null) return;
 
+        if (arrow.getShooter() instanceof Entity shooter) {
+            arrowOwners.put(arrow.getUniqueId(), shooter.getUniqueId());
+            plugin.getLogger().info("Arrow launched: " + arrow.getUniqueId() +
+                    " by " + shooter.getName() + " (" + shooter.getUniqueId() + ")");
+        }
     }
 
     public void tick() {
@@ -63,6 +68,12 @@ public class ArrowTracker implements Listener {
             boolean moving = arrow.getVelocity().lengthSquared() > 0;
             arrowMovingState.put(arrowId, moving);
 
+            // Cleanup dead arrows
+            if (arrow.isDead()) {
+                it.remove();
+                arrowMovingState.remove(arrowId);
+                plugin.getLogger().info("Removed dead arrow from tracking: " + arrowId);
+            }
         }
     }
 
