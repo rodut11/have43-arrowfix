@@ -6,6 +6,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -38,6 +39,24 @@ public class ArrowTracker implements Listener {
         }
     }
 
+    @EventHandler
+    public void onEntityRemoveFromWorld(EntityRemoveFromWorldEvent e) {
+        Entity entity = e.getEntity();
+        
+        
+        if (!(entity instanceof AbstractArrow arrow)) return;
+
+        UUID arrowId = arrow.getUniqueId();
+        if (arrowOwners.containsKey(arrowId)) {
+            // Only remove if arrow is picked up (has passenger) or dead
+            if (arrow.isDead() || arrow.getPassengers().size() > 0) {
+                arrowOwners.remove(arrowId);
+                arrowMovingState.remove(arrowId);
+                plugin.getLogger().info("Removed arrow from tracking: " + arrowId);
+            }
+        }
+    }
+
     public void tick() {
         Iterator<Map.Entry<UUID, UUID>> it = arrowOwners.entrySet().iterator();
 
@@ -60,7 +79,6 @@ public class ArrowTracker implements Listener {
 
             // Restore owner if missing
             if (arrow.getShooter() == null) {
-                Entity owner = Bukkit.getEntity(ownerId);
                 if (owner instanceof org.bukkit.projectiles.ProjectileSource shooter) {
                     arrow.setShooter(shooter);
                     plugin.getLogger().info("Restored owner for arrow " + arrowId +
@@ -72,12 +90,6 @@ public class ArrowTracker implements Listener {
             boolean moving = arrow.getVelocity().lengthSquared() > 0;
             arrowMovingState.put(arrowId, moving);
 
-            // Cleanup dead arrows
-            if (arrow.isDead()) {
-                it.remove();
-                arrowMovingState.remove(arrowId);
-                plugin.getLogger().info("Removed dead arrow from tracking: " + arrowId);
-            }
         }
     }
 
