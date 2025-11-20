@@ -2,6 +2,7 @@ package dev.rodut11.arrowfix;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -66,7 +67,7 @@ public class ArrowTracker implements Listener {
             UUID arrowId = entry.getKey();
             UUID ownerId = entry.getValue();
 
-            Entity owner = Bukkit.getEntity(ownerId);
+            Player owner = Bukkit.getPlayer(ownerId);
             Entity arrowEntity = Bukkit.getEntity(arrowId);
             
             if (!(arrowEntity instanceof AbstractArrow arrow)) {
@@ -77,16 +78,14 @@ public class ArrowTracker implements Listener {
                 continue;
             }
 
-            // Restore owner if missing
-            if (arrow.getShooter() == null) {
-                if (owner instanceof org.bukkit.projectiles.ProjectileSource shooter) {
-                    arrow.setShooter(shooter);
-                    plugin.getLogger().info("Restored owner for arrow " + arrowId +
-                            " to " + owner.getName() + " (" + ownerId + ")");
-                }
+            // restore owner if missing
+            if (arrow.getShooter() == null && owner != null) {
+                arrow.setShooter(owner);
+                plugin.getLogger().info("Restored owner for arrow " + arrowId +
+                        " to " + owner.getName() + " (" + ownerId + ")");
             }
 
-            // Track movement silently
+            // track movement silently
             boolean moving = arrow.getVelocity().lengthSquared() > 0;
             arrowMovingState.put(arrowId, moving);
 
