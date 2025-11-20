@@ -32,7 +32,7 @@ public class ArrowTracker implements Listener {
         if (!(p instanceof AbstractArrow arrow)) return;
         if (arrow.getShooter() == null) return;
 
-        if (arrow.getShooter() instanceof Entity shooter) {
+        if (arrow.getShooter() instanceof Player shooter) {
             arrowOwners.put(arrow.getUniqueId(), shooter.getUniqueId());
             plugin.getLogger().info("Arrow launched: " + arrow.getUniqueId() +
                     " by " + shooter.getName() + " (" + shooter.getUniqueId() + ")");
